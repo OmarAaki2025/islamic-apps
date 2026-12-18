@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quran sura quiz</title>
+<meta name="claude:search" content="A quiz app for memorizing the 114 suras of the Quran: their order, number of verses, Makki or Madani revelation, the juz and the hizb (of 60) each sura starts in. Pick which ajza to study, choose question types, then answer multiple-choice questions with instant feedback and a review of mistakes. Includes a study table of the suras in the chosen ajza. Also known as a Quran flashcard or hifz trainer.">
+<meta name="theme-color" content="#0e4d3f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sura quiz">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1613);--ink:light-dark(#13201b,#e6eee9);--mute:light-dark(#53635c,#9db0a7);
+--deep:light-dark(#0e4d3f,#0a2f27);--gold:light-dark(#b9800f,#e3b04b);--soft:light-dark(#eef5f1,#12241e);
+--line:light-dark(#d3e0da,#24392f);--ok:light-dark(#11804f,#46c98a);--bad:light-dark(#c2362b,#ff7a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+[lang=ar]{font-family:Amiri,"Noto Naskh Arabic",serif;font-size:1.15em;line-height:1.3}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:#0e4d3f;color:#fff}
+:root[data-theme=dark] header{background:#0a2f27}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) header{background:#0a2f27}}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px}
+h1{font-weight:800;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0}
+header p{margin:6px 0 0;color:#cfe3da;max-width:60ch}
+header .ar{font-size:clamp(30px,5vw,48px);color:#f0c35a;margin:0}
+h2{font-size:22px;line-height:1.2;margin:0 0 12px}
+h3{font-size:16px;margin:20px 0 8px}
+main .wrap{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 14px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#juz{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+#juz button{padding:0;font-weight:600}
+#juz button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.sum{color:var(--mute);margin:10px 0 0}
+.sum b{color:var(--ink)}
+label.ck{display:flex;align-items:center;gap:10px;min-height:40px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--deep)}
+select{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px}
+.primary{background:var(--gold);border-color:var(--gold);color:#1b1404;font-weight:800;padding-inline:22px}
+#card{background:var(--soft);border-radius:18px;padding:clamp(18px,3vw,32px);align-self:start}
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--mute);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0 22px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.q{font-size:clamp(20px,2.6vw,26px);line-height:1.35;margin:0 0 20px}
+.q [lang=ar]{color:var(--deep);font-size:1.3em}
+:root[data-theme=dark] .q [lang=ar]{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .q [lang=ar]{color:var(--gold)}}
+#opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+#opts button{text-align:start;font-size:17px;padding:12px 16px;display:flex;gap:12px;align-items:center;background:var(--bg)}
+#opts button kbd{font:600 13px Figtree,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+#opts button:disabled{opacity:.55}#opts button.ok,#opts button.no{opacity:1}
+#opts button.ok{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+#opts button.no{border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+#fb{min-height:1.5em;margin:18px 0 0}
+#fb .v{font-weight:800}
+.fact{background:var(--bg);border-radius:10px;padding:10px 14px;margin-top:10px;color:var(--mute)}
+.fact b{color:var(--ink)}
+.end{text-align:center}
+.big{font-size:56px;font-weight:800;line-height:1;color:var(--gold)}
+.missed{text-align:start;margin:16px 0;padding:0;list-style:none}
+.missed li{padding:8px 0;border-bottom:1px solid var(--line)}
+#study{border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n{font-weight:800;color:var(--gold)}
+.tag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft)}
+.tag.md{background:var(--deep);color:#fff}
+small.note{display:block;color:var(--mute);font-size:13px;margin-top:14px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Quran sura quiz</h1>
+    <p>Memorize the order of the suras, their verse counts, Makki or Madani, and the juz and hizb each one starts in.</p>
+  </div>
+  <p class="ar" lang="ar">حفظ ترتيب السور</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section id="setup" aria-labelledby="h-setup">
+    <h2 id="h-setup">Choose your ajza'</h2>
+    <div class="row" id="presets" style="margin-bottom:12px">
+      <button data-p="1-5">Juz 1–5</button>
+      <button data-p="1-10">Juz 1–10</button>
+      <button data-p="26-30">Juz 26–30</button>
+      <button data-p="30-30">Juz 30 only</button>
+      <button data-p="1-30">All 30</button>
+      <button data-p="">Clear</button>
+    </div>
+    <div id="juz" role="group" aria-label="Juz"></div>
+    <p class="sum" id="sum"></p>
+
+    <h3>Question types</h3>
+    <div id="types"></div>
+
+    <h3><label for="count">Questions per quiz</label></h3>
+    <div class="row">
+      <select id="count"><option>10</option><option>20</option><option>30</option><option>50</option></select>
+      <button class="primary" id="start">Start new quiz</button>
+    </div>
+  </section>
+
+  <section id="card" aria-live="polite"></section>
+</div></main>
+
+<section class="band" id="study" aria-labelledby="h-study"><div class="wrap">
+  <h2 id="h-study">Study the suras in your selection</h2>
+  <div class="scroll"><table class="stack" id="tbl">
+    <thead><tr><th>No.</th><th>Sura</th><th>Verses</th><th>Revealed</th><th>Juz</th><th>Hizb (of 60)</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <small class="note">Verse counts follow the Hafs ʿan ʿĀṣim reading (6,236 verses). Makki/Madani labels and juz/hizb boundaries follow the standard Madinah mushaf; scholars differ on the revelation place of a few suras (e.g. Ar-Raʿd, Ar-Raḥmān, Al-Insān, Az-Zalzalah).</small>
+</div></section>
+
+<script>
+{
+const AR="الفاتحة|البقرة|آل عمران|النساء|المائدة|الأنعام|الأعراف|الأنفال|التوبة|يونس|هود|يوسف|الرعد|إبراهيم|الحجر|النحل|الإسراء|الكهف|مريم|طه|الأنبياء|الحج|المؤمنون|النور|الفرقان|الشعراء|النمل|القصص|العنكبوت|الروم|لقمان|السجدة|الأحزاب|سبأ|فاطر|يس|الصافات|ص|الزمر|غافر|فصلت|الشورى|الزخرف|الدخان|الجاثية|الأحقاف|محمد|الفتح|الحجرات|ق|الذاريات|الطور|النجم|القمر|الرحمن|الواقعة|الحديد|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|النبأ|النازعات|عبس|التكوير|الانفطار|المطففين|الانشقاق|البروج|الطارق|الأعلى|الغاشية|الفجر|البلد|الشمس|الليل|الضحى|الشرح|التين|العلق|القدر|البينة|الزلزلة|العاديات|القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس".split('|');
+const EN="Al-Fatihah|Al-Baqarah|Aal-Imran|An-Nisa|Al-Ma'idah|Al-An'am|Al-A'raf|Al-Anfal|At-Tawbah|Yunus|Hud|Yusuf|Ar-Ra'd|Ibrahim|Al-Hijr|An-Nahl|Al-Isra|Al-Kahf|Maryam|Ta-Ha|Al-Anbiya|Al-Hajj|Al-Mu'minun|An-Nur|Al-Furqan|Ash-Shu'ara|An-Naml|Al-Qasas|Al-Ankabut|Ar-Rum|Luqman|As-Sajdah|Al-Ahzab|Saba|Fatir|Ya-Sin|As-Saffat|Sad|Az-Zumar|Ghafir|Fussilat|Ash-Shura|Az-Zukhruf|Ad-Dukhan|Al-Jathiyah|Al-Ahqaf|Muhammad|Al-Fath|Al-Hujurat|Qaf|Adh-Dhariyat|At-Tur|An-Najm|Al-Qamar|Ar-Rahman|Al-Waqi'ah|Al-Hadid|Al-Mujadilah|Al-Hashr|Al-Mumtahanah|As-Saff|Al-Jumu'ah|Al-Munafiqun|At-Taghabun|At-Talaq|At-Tahrim|Al-Mulk|Al-Qalam|Al-Haqqah|Al-Ma'arij|Nuh|Al-Jinn|Al-Muzzammil|Al-Muddaththir|Al-Qiyamah|Al-Insan|Al-Mursalat|An-Naba|An-Nazi'at|Abasa|At-Takwir|Al-Infitar|Al-Mutaffifin|Al-Inshiqaq|Al-Buruj|At-Tariq|Al-A'la|Al-Ghashiyah|Al-Fajr|Al-Balad|Ash-Shams|Al-Layl|Ad-Duha|Ash-Sharh|At-Tin|Al-Alaq|Al-Qadr|Al-Bayyinah|Az-Zalzalah|Al-Adiyat|Al-Qari'ah|At-Takathur|Al-Asr|Al-Humazah|Al-Fil|Quraysh|Al-Ma'un|Al-Kawthar|Al-Kafirun|An-Nasr|Al-Masad|Al-Ikhlas|Al-Falaq|An-Nas".split('|');
+const V=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+const MAD=new Set([2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110]);
+// start [sura, ayah] of each juz and each hizb (Madinah mushaf)
+const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+const HIZB=[[1,1],[2,75],[2,142],[2,203],[2,253],[3,15],[3,93],[3,171],[4,24],[4,88],[4,148],[5,27],[5,82],[6,36],[6,111],[7,1],[7,88],[7,171],[8,41],[9,34],[9,93],[10,26],[11,6],[11,84],[12,53],[13,19],[15,1],[16,51],[17,1],[17,99],[18,75],[20,1],[21,1],[22,1],[23,1],[24,21],[25,21],[26,111],[27,56],[28,51],[29,46],[31,22],[33,31],[34,24],[36,28],[37,145],[39,32],[40,41],[41,47],[43,24],[46,1],[48,18],[51,31],[55,1],[58,1],[62,1],[67,1],[72,1],[78,1],[87,1]];
+const K=(s,a)=>s*1000+a;
+const at=(arr,s,a)=>{let k=0;while(k+1<arr.length&&K(...arr[k+1])<=K(s,a))k++;return k+1};
+const S=AR.map((ar,i)=>{const n=i+1;return{n,ar,en:EN[i],v:V[i],mad:MAD.has(n),j1:at(JUZ,n,1),j2:at(JUZ,n,V[i]),h1:at(HIZB,n,1),h2:at(HIZB,n,V[i])}});
+
+// self-check of the data
+const ok=(c,m)=>{if(!c)throw new Error('data check failed: '+m)};
+ok(AR.length===114&&EN.length===114&&V.length===114,'114 suras');
+ok(V.reduce((a,b)=>a+b)===6236,'6236 verses');
+ok(MAD.size===28,'28 Madani suras');
+ok(JUZ.length===30&&HIZB.length===60,'30 juz / 60 hizb');
+JUZ.forEach((j,i)=>ok(K(...j)===K(...HIZB[2*i]),'juz '+(i+1)+' = hizb '+(2*i+1)));
+HIZB.forEach((h,i)=>{ok(h[1]<=V[h[0]-1],'hizb ayah in range');if(i)ok(K(...h)>K(...HIZB[i-1]),'hizb ascending')});
+ok(S[1].j2===3&&S[3].j1===4&&S[17].h1===30&&S[113].h1===60,'spot checks');
+
+const TYPES=[['num','Sura number (its order)'],['name','Sura from its number'],['next','Which sura comes next'],['verses','Number of verses'],['place','Makki or Madani'],['juz','Juz it starts in'],['hizb','Hizb (of 60) it starts in']];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const near=(c,lo,hi,d,ex=[])=>{let p=[];for(;p.length<3;d++){p=[];for(let x=Math.max(lo,c-d);x<=Math.min(hi,c+d);x++)if(x!==c&&!ex.includes(x))p.push(x)}return shuffle(p).slice(0,3)};
+const nm=s=>`<b>${s.en}</b> <span lang="ar">${s.ar}</span>`;
+const rng=(w,a,b)=>a===b?`${w} ${a}`:`${w} ${a}–${b}`;
+const fact=s=>`${nm(s)} · sura <b>${s.n}</b> · <b>${s.v}</b> verses · <b>${s.mad?'Madani':'Makki'}</b> · <b>${rng('Juz',s.j1,s.j2)}</b> · <b>${rng('Hizb',s.h1,s.h2)}</b>`;
+
+function make(t,n){
+  const s=S[n-1];let p,c,w,f=x=>String(x);
+  if(t==='num'){p=`What is the number of Surat ${nm(s)}?`;c=n;w=near(c,1,114,4)}
+  else if(t==='name'){p=`Which sura is number <b>${n}</b>?`;c=n;w=near(c,1,114,3);f=x=>nm(S[x-1])}
+  else if(t==='next'){if(n===114)return null;p=`Which sura comes right after ${nm(s)}?`;c=n+1;w=near(c,1,114,3,[n]);f=x=>nm(S[x-1])}
+  else if(t==='verses'){p=`How many verses are in ${nm(s)}?`;c=s.v;w=near(c,3,286,Math.max(3,Math.round(c*.12)))}
+  else if(t==='place'){return{t,n,p:`Was ${nm(s)} revealed in Makkah or Madinah?`,o:['Makki (Makkah)','Madani (Madinah)'],a:s.mad?1:0}}
+  else if(t==='juz'){p=`In which juz does ${nm(s)} begin?`;c=s.j1;w=near(c,1,30,2);f=x=>`Juz ${x}`}
+  else {p=`In which hizb (of 60) does ${nm(s)} begin?`;c=s.h1;w=near(c,1,60,3);f=x=>`Hizb ${x}`}
+  const o=shuffle([c,...w]);
+  return{t,n,p,o:o.map(f),a:o.indexOf(c)};
+}
+
+// quick logic check: every question has its answer among 4 distinct options
+for(const s of S)for(const[t]of TYPES){const q=make(t,s.n);if(!q)continue;ok(q.a>=0&&new Set(q.o).size===q.o.length&&q.o.length===(t==='place'?2:4),'question '+t+' '+s.n)}
+
+const poolOf=sel=>S.filter(s=>sel.some(j=>j>=s.j1&&j<=s.j2));
+function build(pairs){
+  const qs=[];
+  if(pairs){for(const[t,n]of shuffle(pairs.slice())){const q=make(t,n);if(q)qs.push(q)}return qs}
+  const pool=poolOf(st.sel),seen=new Set();
+  for(let tries=0;qs.length<st.count&&tries<2000;tries++){
+    const s=pick(pool),t=pick(st.types),k=t+s.n;
+    if(seen.has(k)&&tries<1000)continue;
+    const q=make(t,s.n);if(!q)continue;seen.add(k);qs.push(q);
+  }
+  return qs;
+}
+
+let st;
+if(typeof document!=='undefined'){
+const $=i=>document.getElementById(i);
+const save=()=>{try{localStorage.setItem('suraQuiz',JSON.stringify({sel:st.sel,types:st.types,count:st.count}))}catch(e){}};
+const ranges=a=>{const r=[];for(const j of a){const l=r[r.length-1];if(l&&l[1]===j-1)l[1]=j;else r.push([j,j])}return r.map(([a,b])=>a===b?a:`${a}–${b}`).join(', ')};
+
+function renderSetup(){
+  $('juz').innerHTML=JUZ.map((_,i)=>`<button data-j="${i+1}" aria-pressed="${st.sel.includes(i+1)}" aria-label="Juz ${i+1}">${i+1}</button>`).join('');
+  $('types').innerHTML=TYPES.map(([id,l])=>`<label class="ck"><input type="checkbox" id="t-${id}" data-t="${id}" ${st.types.includes(id)?'checked':''}> ${l}</label>`).join('');
+  $('count').value=String(st.count);
+  const pool=poolOf(st.sel);
+  $('sum').innerHTML=pool.length?`Juz <b>${ranges(st.sel)}</b> · <b>${pool.length}</b> sura${pool.length>1?'s':''}: ${pool[0].en} → ${pool[pool.length-1].en}`:'Pick at least one juz.';
+  $('start').disabled=!pool.length||!st.types.length;
+  $('tbl').tBodies[0].innerHTML=pool.map(s=>`<tr><td class="n">${s.n}</td><td>${nm(s)}</td><td>${s.v}</td><td><span class="tag ${s.mad?'md':''}">${s.mad?'Madani':'Makki'}</span></td><td>${s.j1===s.j2?s.j1:s.j1+'–'+s.j2}</td><td>${s.h1===s.h2?s.h1:s.h1+'–'+s.h2}</td></tr>`).join('');
+}
+
+function renderQuiz(){
+  const z=st.quiz,c=$('card');
+  if(!z||!z.qs.length){c.innerHTML='<p>Choose your ajza\' and press <b>Start new quiz</b>.</p>';return}
+  const total=z.qs.length;
+  if(z.i>=total){
+    const pct=Math.round(z.score/total*100);
+    c.innerHTML=`<div class="end"><h2>Quiz complete</h2><p class="big">${z.score} / ${total}</p><p>${pct}% correct${pct===100?' — ma shaa Allah!':''}</p>
+      ${z.missed.length?`<h3>Review your mistakes</h3><ul class="missed">${[...new Set(z.missed.map(m=>m[1]))].map(n=>`<li>${fact(S[n-1])}</li>`).join('')}</ul>`:''}
+      <div class="row" style="justify-content:center">${z.missed.length?'<button class="primary" id="retry">Retry mistakes</button>':''}<button id="again">New quiz</button></div></div>`;
+    $('again').onclick=start;if($('retry'))$('retry').onclick=()=>start(z.missed);
+    return;
+  }
+  const q=z.qs[z.i],done=z.picked!=null;
+  c.innerHTML=`<div class="meta"><span>Question ${z.i+1} of ${total}</span><span>Score ${z.score}</span></div>
+    <div class="bar"><i style="width:${(z.i+(done?1:0))/total*100}%"></i></div>
+    <p class="q">${q.p}</p>
+    <div id="opts">${q.o.map((o,k)=>`<button data-k="${k}" ${done?'disabled':''} class="${done?(k===q.a?'ok':k===z.picked?'no':''):''}"><kbd>${k+1}</kbd><span>${o}</span></button>`).join('')}</div>
+    <div id="fb">${done?`<span class="v" style="color:var(--${z.picked===q.a?'ok':'bad'})">${z.picked===q.a?'Correct':'Not quite'}</span><div class="fact">${fact(S[q.n-1])}</div>
+      <div class="row" style="margin-top:14px"><button class="primary" id="next">${z.i+1<total?'Next question':'See results'}</button></div>`:''}</div>`;
+  if(done)$('next').focus();
+}
+
+function answer(k){
+  const z=st.quiz;if(!z||z.i>=z.qs.length||z.picked!=null)return;
+  const q=z.qs[z.i];z.picked=k;
+  if(k===q.a)z.score++;else z.missed.push([q.t,q.n]);
+  renderQuiz();
+}
+function next(){const z=st.quiz;if(!z||z.picked==null)return;z.i++;z.picked=null;renderQuiz();if(z.i<z.qs.length)$('opts').querySelector('button')?.focus()}
+function start(pairs,quiet){
+  st.quiz={qs:build(Array.isArray(pairs)?pairs:null),i:0,score:0,picked:null,missed:[]};
+  renderQuiz();if(!quiet)$('card').scrollIntoView({block:'nearest'});
+}
+
+$('presets').onclick=e=>{const p=e.target.closest('button')?.dataset.p;if(p==null)return;const[a,b]=p.split('-').map(Number);st.sel=p?Array.from({length:b-a+1},(_,i)=>a+i):[];save();renderSetup()};
+$('juz').onclick=e=>{const j=+e.target.closest('button')?.dataset.j;if(!j)return;st.sel=st.sel.includes(j)?st.sel.filter(x=>x!==j):[...st.sel,j].sort((a,b)=>a-b);save();renderSetup();$('juz').querySelector(`[data-j="${j}"]`).focus()};
+$('types').onchange=e=>{const t=e.target.dataset.t;st.types=e.target.checked?TYPES.map(x=>x[0]).filter(x=>x===t||st.types.includes(x)):st.types.filter(x=>x!==t);save();renderSetup();$('t-'+t).focus()};
+$('count').onchange=e=>{st.count=+e.target.value;save()};
+$('start').onclick=()=>start();
+$('card').onclick=e=>{const b=e.target.closest('#opts button');if(b)answer(+b.dataset.k);else if(e.target.closest('#next'))next()};
+addEventListener('keydown',e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+  const z=st.quiz;if(!z||z.i>=z.qs.length)return;
+  const k=+e.key;
+  if(z.picked==null&&k>=1&&k<=z.qs[z.i].o.length){answer(k-1);e.preventDefault()}
+  else if(z.picked!=null&&(e.key==='ArrowRight'||(e.key==='Enter'&&e.target.id!=='next'))){next();e.preventDefault()}
+});
+addEventListener('claude:export',e=>e.detail.setRows('#tbl',S.map(s=>({No:s.n,Sura:s.en,Arabic:s.ar,Verses:s.v,Revealed:s.mad?'Madani':'Makki',Juz:s.j1===s.j2?s.j1:s.j1+'–'+s.j2,'Hizb (of 60)':s.h1===s.h2?s.h1:s.h1+'–'+s.h2}))));
+
+function boot(d){
+  let saved={};try{saved=JSON.parse(localStorage.getItem('suraQuiz'))||{}}catch(e){}
+  const base={sel:[1,2,3,4,5],types:TYPES.map(t=>t[0]),count:10,quiz:null,...saved};
+  st=d&&d.sel?d:base;
+  renderSetup();
+  if(st.quiz)renderQuiz();else start(null,true);
+  window.claude?.hot?.snapshot?.(()=>st);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch(e){}
+}else{module.exports={S,make,build,poolOf,TYPES,setSt:x=>st=x}}
+}
+</script>
+</body>
+</html>
