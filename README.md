@@ -11,3 +11,21 @@ Verse counts follow the Hafs ʿan ʿĀṣim reading (6,236 verses); juz/hizb bou
 **Install:** iPhone — open in Safari → Share → *Add to Home Screen*. Android — open in Chrome → *Install app*.
 
 **Updating:** after changing files in an app, bump `VERSION` at the top of its `sw.js` so installed copies pick up the change.
+
+## Native iOS and Android apps (Capacitor)
+
+The same `sura-quiz/` files are packaged as store apps with [Capacitor](https://capacitorjs.com). App ID `com.omaraaki.suraquiz`, name **Sura Quiz**. In the native app, answers also give a short vibration.
+
+You need: Node.js, **Xcode** (iOS) and **Android Studio** (Android).
+
+```bash
+npm install          # once
+npm run sync         # after any change in sura-quiz/: copies it into ios/ and android/
+npm run ios          # opens the iOS project in Xcode
+npm run android      # opens the Android project in Android Studio
+npm run assets       # only if you change assets/logo.png: regenerates icons and splash screens
+```
+
+- **iOS release:** in Xcode pick your team under *Signing & Capabilities*, raise *Version/Build*, then *Product → Archive* and upload to App Store Connect.
+- **Android release:** raise `versionCode`/`versionName` in `android/app/build.gradle`, then *Build → Generate Signed App Bundle* (`.aab`) and upload to Play Console. Keep the signing key file safe and out of this repo — you need it for every future update.
+- **Privacy policy URL** for both stores: https://omaraaki2025.github.io/islamic-apps/privacy.html

@@ -1,0 +1,20 @@
+{
+  "name": "islamic-apps",
+  "private": true,
+  "scripts": {
+    "sync": "cap sync",
+    "ios": "cap open ios",
+    "android": "cap open android",
+    "assets": "capacitor-assets generate --ios --android --iconBackgroundColor '#0e4d3f' --iconBackgroundColorDark '#0a2f27' --splashBackgroundColor '#0e4d3f' --splashBackgroundColorDark '#0a2f27' --logoSplashScale 0.6"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
+}

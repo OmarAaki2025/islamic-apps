@@ -230,10 +230,13 @@ function renderQuiz(){
   if(done)$('next').focus();
 }
 
+// native app only: vibrate on right/wrong (no-op on the web)
+const hap=window.Capacitor?.isNativePlatform?.()?window.Capacitor.registerPlugin('Haptics'):null;
 function answer(k){
   const z=st.quiz;if(!z||z.i>=z.qs.length||z.picked!=null)return;
   const q=z.qs[z.i];z.picked=k;
   if(k===q.a)z.score++;else z.missed.push([q.t,q.n]);
+  hap?.notification({type:k===q.a?'SUCCESS':'ERROR'}).catch(()=>{});
   renderQuiz();
 }
 function next(){const z=st.quiz;if(!z||z.picked==null)return;z.i++;z.picked=null;renderQuiz();if(z.i<z.qs.length)$('opts').querySelector('button')?.focus()}
