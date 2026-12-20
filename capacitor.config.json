@@ -2,5 +2,11 @@
   "appId": "com.omaraaki.suraquiz",
   "appName": "Sura Quiz",
   "webDir": "sura-quiz",
-  "backgroundColor": "#0e4d3f"
+  "backgroundColor": "#0e4d3f",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
 }

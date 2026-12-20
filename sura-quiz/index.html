@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quran sura quiz</title>
 <meta name="claude:search" content="A quiz app for memorizing the 114 suras of the Quran: their order, number of verses, Makki or Madani revelation, the juz and the hizb (of 60) each sura starts in. Pick which ajza to study, choose question types, then answer multiple-choice questions with instant feedback and a review of mistakes. Includes a study table of the suras in the chosen ajza. Also known as a Quran flashcard or hifz trainer.">
 <meta name="theme-color" content="#0e4d3f">
@@ -24,7 +24,12 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 [lang=ar]{font-family:Amiri,"Noto Naskh Arabic",serif;font-size:1.15em;line-height:1.3}
-.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#0e4d3f;z-index:9}
+:root[data-theme=dark] body::before{background:#0a2f27}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body::before{background:#0a2f27}}
+header.band{padding-top:calc(clamp(24px,4vw,56px) + env(safe-area-inset-top,0px))}
+#study{padding-bottom:calc(clamp(24px,4vw,56px) + env(safe-area-inset-bottom,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 header{background:#0e4d3f;color:#fff}
 :root[data-theme=dark] header{background:#0a2f27}
@@ -231,12 +236,12 @@ function renderQuiz(){
 }
 
 // native app only: vibrate on right/wrong (no-op on the web)
-const hap=window.Capacitor?.isNativePlatform?.()?window.Capacitor.registerPlugin('Haptics'):null;
+const hap=t=>{try{window.Capacitor?.nativePromise?.('Haptics','notification',{type:t})?.catch(()=>{})}catch(e){}};
 function answer(k){
   const z=st.quiz;if(!z||z.i>=z.qs.length||z.picked!=null)return;
   const q=z.qs[z.i];z.picked=k;
   if(k===q.a)z.score++;else z.missed.push([q.t,q.n]);
-  hap?.notification({type:k===q.a?'SUCCESS':'ERROR'}).catch(()=>{});
+  hap(k===q.a?'SUCCESS':'ERROR');
   renderQuiz();
 }
 function next(){const z=st.quiz;if(!z||z.picked==null)return;z.i++;z.picked=null;renderQuiz();if(z.i<z.qs.length)$('opts').querySelector('button')?.focus()}
@@ -269,7 +274,8 @@ function boot(d){
   window.claude?.hot?.snapshot?.(()=>st);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
-try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch(e){}
+// website only: the native apps ship their files, and a cached page there would hide app updates
+if(!window.Capacitor)try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch(e){}
 }else{module.exports={S,make,build,poolOf,TYPES,setSt:x=>st=x}}
 }
 </script>
