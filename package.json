@@ -6,7 +6,8 @@
     "ios": "cap open ios",
     "android": "cap open android",
     "assets": "capacitor-assets generate --ios --android --iconBackgroundColor '#0e4d3f' --iconBackgroundColorDark '#0a2f27' --splashBackgroundColor '#0e4d3f' --splashBackgroundColorDark '#0a2f27' --logoSplashScale 0.6",
-    "test": "node test/quiz.test.js"
+    "test": "node test/quiz.test.js",
+    "release:android": "npx cap sync android && cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ANDROID_HOME=$HOME/Library/Android/sdk ./gradlew bundleRelease && echo 'Upload this file to Play Console: android/app/build/outputs/bundle/release/app-release.aab'"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",

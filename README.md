@@ -27,5 +27,8 @@ npm run assets       # only if you change assets/logo.png: regenerates icons and
 ```
 
 - **iOS release:** in Xcode pick your team under *Signing & Capabilities*, raise *Version/Build*, then *Product → Archive* and upload to App Store Connect.
-- **Android release:** raise `versionCode`/`versionName` in `android/app/build.gradle`, then *Build → Generate Signed App Bundle* (`.aab`) and upload to Play Console. Keep the signing key file safe and out of this repo — you need it for every future update.
+- **Android release (Google Play):**
+  1. Once: `bash scripts/make-upload-key.sh` creates your upload key at `~/keys/sura-quiz-upload.jks` and `android/keystore.properties`. You choose the password; neither file goes to GitHub. Back up the key and save the password in a password manager.
+  2. Each release: raise `versionCode` (and `versionName`) in `android/app/build.gradle`, then `npm run release:android`, then upload `android/app/build/outputs/bundle/release/app-release.aab` to Play Console.
+  3. Store listing text, form answers, icon, feature graphic and screenshots: [`store/sura-quiz/`](store/sura-quiz/listing.md).
 - **Privacy policy URL** for both stores: https://omaraaki2025.github.io/islamic-apps/privacy.html
