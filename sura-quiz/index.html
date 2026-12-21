@@ -52,9 +52,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #juz button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
 .sum{color:var(--mute);margin:10px 0 0}
 .sum b{color:var(--ink)}
-label.ck{display:flex;align-items:center;gap:10px;min-height:40px}
-input[type=checkbox]{width:20px;height:20px;accent-color:var(--deep)}
-select{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px}
+h2.step{margin-top:28px}
+#topics{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;min-height:44px}
+.opt input{margin:3px 0 0;width:20px;height:20px;accent-color:var(--deep);flex:none}
+.opt b{display:block}
+.opt small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.opt:has(input:checked){border:2px solid var(--deep);background:var(--soft)}
+.opt:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+#count .opt{align-items:center;font-weight:600;padding-inline:18px}
 .primary{background:var(--gold);border-color:var(--gold);color:#1b1404;font-weight:800;padding-inline:22px}
 #card{background:var(--soft);border-radius:18px;padding:clamp(18px,3vw,32px);align-self:start}
 .meta{display:flex;justify-content:space-between;gap:12px;color:var(--mute);font-size:14px}
@@ -103,7 +109,10 @@ small.note{display:block;color:var(--mute);font-size:13px;margin-top:14px}
 
 <main class="band"><div class="wrap">
   <section id="setup" aria-labelledby="h-setup">
-    <h2 id="h-setup">Choose your ajza'</h2>
+    <h2 id="h-setup">1. What do you want to learn?</h2>
+    <div id="topics" role="radiogroup" aria-labelledby="h-setup"></div>
+
+    <h2 class="step" id="h-juz">2. Choose your ajza'</h2>
     <div class="row" id="presets" style="margin-bottom:12px">
       <button data-p="1-5">Juz 1–5</button>
       <button data-p="1-10">Juz 1–10</button>
@@ -112,17 +121,12 @@ small.note{display:block;color:var(--mute);font-size:13px;margin-top:14px}
       <button data-p="1-30">All 30</button>
       <button data-p="">Clear</button>
     </div>
-    <div id="juz" role="group" aria-label="Juz"></div>
+    <div id="juz" role="group" aria-labelledby="h-juz"></div>
     <p class="sum" id="sum"></p>
 
-    <h3>Question types</h3>
-    <div id="types"></div>
-
-    <h3><label for="count">Questions per quiz</label></h3>
-    <div class="row">
-      <select id="count"><option>10</option><option>20</option><option>30</option><option>50</option></select>
-      <button class="primary" id="start">Start new quiz</button>
-    </div>
+    <h2 class="step" id="h-count">3. Questions per quiz</h2>
+    <div class="row" id="count" role="radiogroup" aria-labelledby="h-count"></div>
+    <div class="row" style="margin-top:18px"><button class="primary" id="start">Start quiz</button></div>
   </section>
 
   <section id="card" aria-live="polite"></section>
@@ -160,7 +164,14 @@ JUZ.forEach((j,i)=>ok(K(...j)===K(...HIZB[2*i]),'juz '+(i+1)+' = hizb '+(2*i+1))
 HIZB.forEach((h,i)=>{ok(h[1]<=V[h[0]-1],'hizb ayah in range');if(i)ok(K(...h)>K(...HIZB[i-1]),'hizb ascending')});
 ok(S[1].j2===3&&S[3].j1===4&&S[17].h1===30&&S[113].h1===60,'spot checks');
 
-const TYPES=[['num','Sura number (its order)'],['name','Sura from its number'],['next','Which sura comes next'],['verses','Number of verses'],['place','Makki or Madani'],['juz','Juz it starts in'],['hizb','Hizb (of 60) it starts in']];
+const TYPES=['num','name','next','verses','place','juz','hizb'];
+const TOPICS=[['order','Sura order','Sura numbers, which sura is number N, and which comes next',['num','name','next']],
+  ['verses','Number of verses','How many verses each sura has',['verses']],
+  ['place','Makki or Madani','Where each sura was revealed',['place']],
+  ['parts','Juz & hizb','Which juz and hizb (of 60) each sura starts in',['juz','hizb']],
+  ['all','All combined','A mix of every question type',TYPES]];
+const typesOf=id=>(TOPICS.find(t=>t[0]===id)||[])[3]||[];
+const COUNTS=[15,20,25];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const near=(c,lo,hi,d,ex=[])=>{let p=[];for(;p.length<3;d++){p=[];for(let x=Math.max(lo,c-d);x<=Math.min(hi,c+d);x++)if(x!==c&&!ex.includes(x))p.push(x)}return shuffle(p).slice(0,3)};
@@ -182,17 +193,19 @@ function make(t,n){
 }
 
 // quick logic check: every question has its answer among 4 distinct options
-for(const s of S)for(const[t]of TYPES){const q=make(t,s.n);if(!q)continue;ok(q.a>=0&&new Set(q.o).size===q.o.length&&q.o.length===(t==='place'?2:4),'question '+t+' '+s.n)}
+for(const s of S)for(const t of TYPES){const q=make(t,s.n);if(!q)continue;ok(q.a>=0&&new Set(q.o).size===q.o.length&&q.o.length===(t==='place'?2:4),'question '+t+' '+s.n)}
 
 const poolOf=sel=>S.filter(s=>sel.some(j=>j>=s.j1&&j<=s.j2));
 function build(pairs){
   const qs=[];
   if(pairs){for(const[t,n]of shuffle(pairs.slice())){const q=make(t,n);if(q)qs.push(q)}return qs}
-  const pool=poolOf(st.sel),seen=new Set();
-  for(let tries=0;qs.length<st.count&&tries<2000;tries++){
-    const s=pick(pool),t=pick(st.types),k=t+s.n;
-    if(seen.has(k)&&tries<1000)continue;
-    const q=make(t,s.n);if(!q)continue;seen.add(k);qs.push(q);
+  const pool=poolOf(st.sel),types=typesOf(st.topic),seen=new Set();
+  if(!pool.length||!types.length)return qs;
+  // shuffled rounds through the selected suras: every sura comes up before any repeats
+  for(let round=0;qs.length<st.count&&round<60;round++)for(const s of shuffle(pool.slice())){
+    if(qs.length>=st.count)break;
+    const t=shuffle(types.filter(x=>!seen.has(x+s.n)))[0]??pick(types); // prefer a question this sura hasn't had
+    const q=make(t,s.n);if(!q)continue;seen.add(t+s.n);qs.push(q);
   }
   return qs;
 }
@@ -200,22 +213,22 @@ function build(pairs){
 let st;
 if(typeof document!=='undefined'){
 const $=i=>document.getElementById(i);
-const save=()=>{try{localStorage.setItem('suraQuiz',JSON.stringify({sel:st.sel,types:st.types,count:st.count}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('suraQuiz',JSON.stringify({sel:st.sel,topic:st.topic,count:st.count}))}catch(e){}};
 const ranges=a=>{const r=[];for(const j of a){const l=r[r.length-1];if(l&&l[1]===j-1)l[1]=j;else r.push([j,j])}return r.map(([a,b])=>a===b?a:`${a}–${b}`).join(', ')};
 
 function renderSetup(){
   $('juz').innerHTML=JUZ.map((_,i)=>`<button data-j="${i+1}" aria-pressed="${st.sel.includes(i+1)}" aria-label="Juz ${i+1}">${i+1}</button>`).join('');
-  $('types').innerHTML=TYPES.map(([id,l])=>`<label class="ck"><input type="checkbox" id="t-${id}" data-t="${id}" ${st.types.includes(id)?'checked':''}> ${l}</label>`).join('');
-  $('count').value=String(st.count);
+  $('topics').innerHTML=TOPICS.map(([id,l,d])=>`<label class="opt"><input type="radio" name="topic" id="tp-${id}" value="${id}" ${st.topic===id?'checked':''}><span><b>${l}</b><small>${d}</small></span></label>`).join('');
+  $('count').innerHTML=COUNTS.map(n=>`<label class="opt"><input type="radio" name="count" id="c-${n}" value="${n}" ${st.count===n?'checked':''}>${n}</label>`).join('');
   const pool=poolOf(st.sel);
   $('sum').innerHTML=pool.length?`Juz <b>${ranges(st.sel)}</b> · <b>${pool.length}</b> sura${pool.length>1?'s':''}: ${pool[0].en} → ${pool[pool.length-1].en}`:'Pick at least one juz.';
-  $('start').disabled=!pool.length||!st.types.length;
+  $('start').disabled=!pool.length||!st.topic;
   $('tbl').tBodies[0].innerHTML=pool.map(s=>`<tr><td class="n">${s.n}</td><td>${nm(s)}</td><td>${s.v}</td><td><span class="tag ${s.mad?'md':''}">${s.mad?'Madani':'Makki'}</span></td><td>${s.j1===s.j2?s.j1:s.j1+'–'+s.j2}</td><td>${s.h1===s.h2?s.h1:s.h1+'–'+s.h2}</td></tr>`).join('');
 }
 
 function renderQuiz(){
   const z=st.quiz,c=$('card');
-  if(!z||!z.qs.length){c.innerHTML='<p>Choose your ajza\' and press <b>Start new quiz</b>.</p>';return}
+  if(!z||!z.qs.length){c.innerHTML='<h2>Ready when you are</h2><p>Choose what you want to learn, pick your ajza\' and how many questions, then press <b>Start quiz</b>.</p>';return}
   const total=z.qs.length;
   if(z.i>=total){
     const pct=Math.round(z.score/total*100);
@@ -252,8 +265,8 @@ function start(pairs,quiet){
 
 $('presets').onclick=e=>{const p=e.target.closest('button')?.dataset.p;if(p==null)return;const[a,b]=p.split('-').map(Number);st.sel=p?Array.from({length:b-a+1},(_,i)=>a+i):[];save();renderSetup()};
 $('juz').onclick=e=>{const j=+e.target.closest('button')?.dataset.j;if(!j)return;st.sel=st.sel.includes(j)?st.sel.filter(x=>x!==j):[...st.sel,j].sort((a,b)=>a-b);save();renderSetup();$('juz').querySelector(`[data-j="${j}"]`).focus()};
-$('types').onchange=e=>{const t=e.target.dataset.t;st.types=e.target.checked?TYPES.map(x=>x[0]).filter(x=>x===t||st.types.includes(x)):st.types.filter(x=>x!==t);save();renderSetup();$('t-'+t).focus()};
-$('count').onchange=e=>{st.count=+e.target.value;save()};
+$('topics').onchange=e=>{st.topic=e.target.value;save();renderSetup();$('tp-'+st.topic).focus()};
+$('count').onchange=e=>{st.count=+e.target.value;save();renderSetup();$('c-'+st.count).focus()};
 $('start').onclick=()=>start();
 $('card').onclick=e=>{const b=e.target.closest('#opts button');if(b)answer(+b.dataset.k);else if(e.target.closest('#next'))next()};
 addEventListener('keydown',e=>{
@@ -267,16 +280,17 @@ addEventListener('claude:export',e=>e.detail.setRows('#tbl',S.map(s=>({No:s.n,Su
 
 function boot(d){
   let saved={};try{saved=JSON.parse(localStorage.getItem('suraQuiz'))||{}}catch(e){}
-  const base={sel:[1,2,3,4,5],types:TYPES.map(t=>t[0]),count:10,quiz:null,...saved};
+  const base={sel:[1,2,3,4,5],topic:null,quiz:null,...saved};
   st=d&&d.sel?d:base;
-  renderSetup();
-  if(st.quiz)renderQuiz();else start(null,true);
+  if(!COUNTS.includes(st.count))st.count=15; // also moves older saved counts (10/30/50) to the new default
+  delete st.types;
+  renderSetup();renderQuiz();
   window.claude?.hot?.snapshot?.(()=>st);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 // website only: the native apps ship their files, and a cached page there would hide app updates
 if(!window.Capacitor)try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch(e){}
-}else{module.exports={S,make,build,poolOf,TYPES,setSt:x=>st=x}}
+}else{module.exports={S,make,build,poolOf,TYPES,TOPICS,typesOf,setSt:x=>st=x}}
 }
 </script>
 </body>

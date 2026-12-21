@@ -5,7 +5,8 @@
     "sync": "cap sync",
     "ios": "cap open ios",
     "android": "cap open android",
-    "assets": "capacitor-assets generate --ios --android --iconBackgroundColor '#0e4d3f' --iconBackgroundColorDark '#0a2f27' --splashBackgroundColor '#0e4d3f' --splashBackgroundColorDark '#0a2f27' --logoSplashScale 0.6"
+    "assets": "capacitor-assets generate --ios --android --iconBackgroundColor '#0e4d3f' --iconBackgroundColorDark '#0a2f27' --splashBackgroundColor '#0e4d3f' --splashBackgroundColorDark '#0a2f27' --logoSplashScale 0.6",
+    "test": "node test/quiz.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
